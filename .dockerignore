@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!build.rs
+!migrations/
+!src/
+!templates/
+**/.env*
+**/*.env
+**/*.env.*
+**/*.sqlite*
+**/*.csv
+**/*.pem
+**/*.key

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hopon signup demo</title>
+    <style>
+      body { margin: 3rem auto; padding: 0 1.25rem; max-width: 40rem; font: 1rem/1.6 system-ui, sans-serif; color: #172f29; background: #fafbf8; }
+      code { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <h1>Hopon newsletter demo</h1>
+    <p>This page uses the same compiled script and runtime configuration as an embedded form on your website.</p>
+    <div
+      data-newsletter-signup
+      data-api-url="http://localhost:8080"
+      data-consent-text="Sign up to receive the Hopon newsletter. You can unsubscribe at any time."
+    ></div>
+    <script defer src="./newsletter-widget.js"></script>
+    <p>Development: start the Rust API and Mailpit, then inspect confirmation emails at <a href="http://localhost:8025">localhost:8025</a>.</p>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Validate release source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/verify-release.py
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+
+  validate:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish tested artifacts
+    needs: [version, validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: hopon-*
+          merge-multiple: true
+          path: artifacts
+      - name: Checksums
+        working-directory: artifacts
+        run: sha256sum hopon-image.tar.gz hopon-deployment.tar.gz hopon-widget.tar.gz > SHA256SUMS
+      - name: Publish the exact image tested by CI to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          docker load --input artifacts/hopon-image.tar.gz
+          registry="ghcr.io/${GH_REPO,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag hopon:ci "$registry:${RELEASE_TAG#v}"
+          docker tag hopon:ci "$registry:sha-$RELEASE_SHA"
+          docker push "$registry:${RELEASE_TAG#v}"
+          docker push "$registry:sha-$RELEASE_SHA"
+          docker logout ghcr.io
+      - name: Create release with the packages tested by CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          release_args=()
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            release_args+=(--prerelease --latest=false)
+          fi
+          gh release create "$RELEASE_TAG" artifacts/hopon-image.tar.gz artifacts/hopon-deployment.tar.gz artifacts/hopon-widget.tar.gz artifacts/SHA256SUMS \
+            --verify-tag --target "$RELEASE_SHA" --title "$RELEASE_TAG" --generate-notes "${release_args[@]}"

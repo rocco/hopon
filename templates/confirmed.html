@@ -1,0 +1,9 @@
+{% extends "page.html" %}
+{% block heading %}{% if already_confirmed %}Subscription already confirmed{% else %}Subscription confirmed{% endif %}{% endblock %}
+{% block content %}
+      {% if already_confirmed %}
+      <p>Your subscription is already active. No further confirmation is needed.</p>
+      {% else %}
+      <p>Thank you. Your subscription is now active.</p>
+      {% endif %}
+{% endblock %}

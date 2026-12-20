@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible problem
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include expected behaviour and steps to reproduce. Remove email addresses, tokens, and secrets.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hopon version and server OS
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs or errors
+      render: text

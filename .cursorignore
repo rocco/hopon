@@ -1,0 +1,9 @@
+# Private configuration at any depth. See AGENTS.md.
+.env
+.env.*
+*.env
+*.env.*
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
