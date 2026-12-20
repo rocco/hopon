@@ -60,7 +60,7 @@ IP rate limits are in memory, apply to all POST endpoints, and reset on process 
 - `POST /v1/subscriptions/unsubscribe` accepts `{"token":"…"}` and returns JSON.
 
 HTML pages load from `PAGE_TEMPLATE_DIR` (default `./templates`, relative to the environment file).
-The layout, forms, and result messages can be edited there; restart the API to load changes.
+After editing the layout, forms or result messages, [validate and recreate the API container](deployment.md#configuration-and-templates).
 
 Successful JSON actions return `200` and a message. Repeating a completed confirmation or unsubscribe within the
 current lifecycle also returns `200`, without changing timestamps or sending email. HTML GETs and POSTs show

@@ -1,14 +1,17 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
-First release candidate for 0.1.0.
+## [0.1.0] - 2026-12-20
 
-- Embed a JavaScript signup form on an existing website. Configure the API URL at runtime and manage Turnstile keys per instance.
-- Collect signups in persistent SQLite storage with double opt-in, SMTP retries, resend limits and customizable templates.
-- Confirm, unsubscribe and resubscribe through explicit actions. Older links cannot change a later subscription.
-- Export active subscribers with individual unsubscribe URLs. Inspect and delete records through the private CLI.
-- Run the local demo with Docker Compose and Mailpit. Deploy separate instances behind HTTPS and verify SQLite backups.
-- Check Rust, TypeScript, browser behavior and dependencies in GitHub Actions. Build release artifacts from version tags.
+### Added
 
-Campaign delivery and synchronization of previously exported lists remain the sending tool's responsibility.
+- Embed a signup form with one JavaScript file and configure its API URL at runtime.
+- Verify signups with Cloudflare Turnstile and double opt-in. Customize confirmation emails and browser pages for each website.
+- Store subscriptions, consent history and queued mail in SQLite. Retry failed deliveries and limit repeat requests.
+- Confirm, unsubscribe and resubscribe through explicit actions. Old links cannot change a later subscription.
+- Export active subscribers with individual unsubscribe URLs. Use the private CLI to inspect or delete records and verify backups.
+- Run a Docker demo with Mailpit or deploy separate production instances behind HTTPS.
+- Run automated Rust, widget, browser and dependency checks. Build release archives and a container image from version tags.
+
+Hopon sends confirmation emails. Campaign delivery and synchronization of previously exported lists remain the newsletter sender's responsibility.

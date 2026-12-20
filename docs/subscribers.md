@@ -7,9 +7,7 @@ Run commands from the project directory. These examples target the local Docker 
 ```sh
 docker compose exec -T api hopon status --json
 docker compose exec -T api hopon inspect-subscriber --email reader@example.com
-umask 077
-mkdir -p exports
-docker compose exec -T api hopon export > exports/subscribers.csv
+./scripts/export-subscribers.sh exports/subscribers.csv
 ```
 
 The export contains `email`, `confirmed_at` (Unix seconds), `consent_version` and `unsubscribe_url` for currently subscribed addresses. Each export creates new unsubscribe tokens. Keep the file private and use a fresh list for each send. Import addresses as text in spreadsheet software. A previous export cannot automatically reflect later unsubscribes.
@@ -21,7 +19,13 @@ docker compose --env-file /etc/hopon/client-a.env -f compose.production.yml -p c
   exec -T api hopon --env-file /etc/hopon/instance.env status --json
 ```
 
-Replace `status --json` with the same inspection or export command as above. Shell redirection creates files on the host.
+Replace `status --json` with `inspect-subscriber --email reader@example.com` to inspect one address. To export from that instance, run
+
+```sh
+./scripts/export-subscribers.sh "$HOME/hopon-private/client-a.csv" client-a /etc/hopon/client-a.env
+```
+
+If elevated access is required, add `--sudo` before the output path. Only Docker runs under sudo. Choose a private host directory outside the web root. The helper writes a new temporary file with mode 0600 in the destination directory and atomically replaces the CSV on success. A failed export leaves any previous CSV in place. Check the exit status before using the file. Avoid direct redirection into an existing CSV because it can retain permissive access rights.
 
 ## Query SQLite directly
 

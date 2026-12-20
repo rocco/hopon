@@ -140,7 +140,13 @@ Page variables are `site_name`, `website_url`, and `token`, plus `already_confir
 `already_unsubscribed` in `unsubscribed.html`, and `malformed`/`expired` in `invalid-link.html`.
 Keep each form's POST action and hidden `token` field when customising it.
 HTML variables are escaped automatically; missing files, invalid templates, and undefined variables in page states fail startup and `check-config`.
-Restart after changing configuration or templates. Queued messages keep their original rendered content.
+After changing configuration or templates, rerun `check-config` above. If it passes, recreate the API container to apply updated settings and mounts. A restart can leave old settings in use. Queued messages keep their original rendered content.
+
+```sh
+docker compose --env-file /etc/hopon/client-a.env -f compose.production.yml -p client-a \
+  up -d --force-recreate --wait api
+```
+
 See [.env.example](.env.example) for all settings and [the deployment guide](docs/deployment.md) for production setup.
 
 ## Checks and production builds
@@ -173,10 +179,10 @@ CI runs the browser suite against packaged release artifacts. See [CONTRIBUTING.
 ## Export current subscribers
 
 ```sh
-umask 077
-docker compose --env-file /etc/hopon/client-a.env -f compose.production.yml -p client-a \
-  exec -T api hopon --env-file /etc/hopon/instance.env export > subscribers.csv
+./scripts/export-subscribers.sh "$HOME/hopon-private/client-a.csv" client-a /etc/hopon/client-a.env
 ```
+
+The [export helper](docs/subscribers.md#inspect-and-export) replaces the destination with a new owner-only file after a successful export. Add `--sudo` before the output path if Docker or the client configuration requires elevated access.
 
 Only confirmed, currently subscribed addresses are exported, along with consent metadata and unique unsubscribe URLs.
 Include the corresponding unsubscribe URL in every newsletter. Use fresh recipient data and ensure the sending system honours subsequent unsubscribes;

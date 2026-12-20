@@ -54,9 +54,7 @@ Check that the three services are running. Open [API readiness](http://localhost
 4. Create a private export on your computer.
 
    ```sh
-   umask 077
-   mkdir -p exports
-   docker compose exec -T api hopon export > exports/demo.csv
+   ./scripts/export-subscribers.sh exports/demo.csv
    ```
 
 5. Open `exports/demo.csv` locally in a text editor. Copy the test row's `unsubscribe_url` into your browser and press **Unsubscribe**. Run the status command again. The address should now count toward `unsubscribed`. Repeat the export to verify the row is gone. A new signup requires a new confirmation.
@@ -186,9 +184,7 @@ Visit the page over HTTPS. Submit an address you control, check your actual inbo
 
 ```sh
 hopon_client_a exec -T api hopon --env-file /etc/hopon/instance.env status --json
-umask 077
-mkdir -p "$HOME/hopon-private"
-hopon_client_a exec -T api hopon --env-file /etc/hopon/instance.env export > "$HOME/hopon-private/client-a.csv"
+./scripts/export-subscribers.sh --sudo "$HOME/hopon-private/client-a.csv" client-a /etc/hopon/client-a.env
 ```
 
 Test your own unsubscribe link as in step 2. Verify a fresh export excludes that address. Before accepting signups, [schedule and verify backups](operations.md) and make sure your sender inserts each recipient's own `unsubscribe_url`. Refresh the list before every send. A previously imported CSV cannot remove people who unsubscribe later.

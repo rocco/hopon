@@ -93,8 +93,13 @@ Missing files, invalid templates, or undefined variables fail startup and check-
 HTML variables are escaped automatically; do not apply safe to untrusted data. Templates are trusted operator input.
 
 Environment variables override the mounted file. Compose explicitly sets the container listener address.
-After changing configuration or templates, validate them with the run command above, then restart the API service.
-An ordinary up -d does not necessarily restart a container after a mounted file's contents change.
+After changing configuration or templates, rerun `check-config` from the installation steps. If validation passes, recreate the API container. A restart can retain the old environment or mounts, and a plain `up` can miss changes to mounted files.
+
+```sh
+docker compose --env-file /etc/hopon/client-a.env -f compose.production.yml -p client-a \
+  up -d --force-recreate --wait api
+```
+
 Already-queued emails keep their rendered content and original links.
 
 ## Delivery and retention
