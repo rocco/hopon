@@ -1,0 +1,15 @@
+flowchart TD
+    W[Website widget] -->|GET public site key| A[Hopon API]
+    W -->|Email and challenge token| A
+    A -->|Verify token and hostname| T[Cloudflare Turnstile]
+    A -->|Accepted signup| D[(SQLite subscribers, tokens and outbox)]
+    D --> M[Mail worker]
+    M -->|SMTP| E[Confirmation email]
+    E -->|Open link| C[Confirmation page]
+    C -->|Press Confirm| S[Active subscription]
+    S --> D
+    D -->|Active recipients only| X[CSV with individual unsubscribe URLs]
+    X --> N[External newsletter sender]
+    N -->|Recipient opens link| U[Unsubscribe page]
+    U -->|Press Unsubscribe| R[Revoke links and exclude from future exports]
+    R --> D

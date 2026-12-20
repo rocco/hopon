@@ -1,0 +1,11 @@
+{% extends "page.html" %}
+{% block heading %}{% if expired %}Link expired{% else %}Invalid link{% endif %}{% endblock %}
+{% block content %}
+      {% if expired %}
+      <p>This confirmation link has expired. Please request a new link from the signup form.</p>
+      {% elif malformed %}
+      <p>Please use the complete link from your email.</p>
+      {% else %}
+      <p>This link is invalid or has been revoked. Please use the latest link for your subscription.</p>
+      {% endif %}
+{% endblock %}

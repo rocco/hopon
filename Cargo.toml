@@ -1,0 +1,38 @@
+[package]
+name = "hopon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "A small, self-hosted newsletter signup service with double opt-in"
+license = "MIT"
+repository = "https://github.com/rocco/hopon"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["form", "json"] }
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+dotenvy = "0.15"
+hex = "0.4"
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls", "ring", "webpki-roots"] }
+minijinja = { version = "2", features = ["loader"] }
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.10"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+tower-http = { version = "0.6", features = ["cors", "timeout", "limit", "set-header"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tempfile = "3"
+url = "2"
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"

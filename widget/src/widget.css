@@ -1,0 +1,10 @@
+.hopon-signup { max-width: 28rem; font: inherit; color: inherit; }
+.hopon-signup form { display: grid; gap: .8rem; }
+.hopon-signup label { font-weight: 600; }
+.hopon-signup input { box-sizing: border-box; width: 100%; padding: .7rem; border: 1px solid #777; border-radius: .3rem; background: #fff; color: #171717; font: inherit; }
+.hopon-signup button { justify-self: start; padding: .7rem 1.1rem; border: 0; border-radius: .3rem; background: #164e43; color: #fff; font: inherit; cursor: pointer; }
+.hopon-signup button:disabled { opacity: .55; cursor: default; }
+.hopon-signup :focus-visible { outline: 3px solid #278c77; outline-offset: 3px; }
+.hopon-signup .hopon-consent, .hopon-signup .hopon-status { margin: 0; line-height: 1.5; }
+.hopon-signup .hopon-consent { font-size: .9em; }
+.hopon-signup .hopon-status { min-height: 1.5em; }

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>{% block heading %}{% endblock %} — {{ site_name }}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{{ self.heading() }}</h1>
+      {% block content %}{% endblock %}
+      <p><a href="{{ website_url }}">Return to {{ site_name }}</a></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "page.html" %}
+{% block heading %}Confirm subscription{% endblock %}
+{% block content %}
+      <p>Press the button to confirm your newsletter subscription.</p>
+      <form method="post" action="/confirm">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit">Confirm subscription</button>
+      </form>
+{% endblock %}

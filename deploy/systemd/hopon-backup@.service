@@ -1,0 +1,11 @@
+[Unit]
+Description=Verified Hopon backup for %i
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hopon/scripts/backup.sh /etc/hopon/backup-%i.env
+UMask=0077
+TimeoutStartSec=30min

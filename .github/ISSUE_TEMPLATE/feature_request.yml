@@ -1,0 +1,9 @@
+name: Feature request
+description: Suggest an improvement
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What would you like to accomplish?
+    validations:
+      required: true

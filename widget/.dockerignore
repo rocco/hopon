@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!package.json
+!package-lock.json
+!src/
+!demo.html
+!vite.config.ts
+!tsconfig.json
+!playwright.config.ts
+!scripts/
+scripts/*
+!scripts/serve.mjs
+**/.env*
+**/*.env
+**/*.env.*

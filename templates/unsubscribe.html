@@ -1,0 +1,11 @@
+{% extends "page.html" %}
+{% block heading %}
+    Unsubscribe from Newsletter
+{% endblock %}
+{% block content %}
+      <p>Press the button to stop receiving this newsletter.</p>
+      <form method="post" action="/unsubscribe">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit">Unsubscribe Now</button>
+      </form>
+{% endblock %}
