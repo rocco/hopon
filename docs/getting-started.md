@@ -180,6 +180,17 @@ Use the `newsletter-widget.js` file from step 2, the widget release archive, or 
 <script defer src="/assets/newsletter-widget.js"></script>
 ```
 
+For a multilingual website, remove the English `data-consent-text` above. Set `lang` on the page or form. English and German are bundled. To add French, for example, copy [this translation file](translations.example.json) to your website and use the following form with the same script.
+
+```html
+<div data-newsletter-signup lang="fr-CH"
+     data-api-url="https://newsletter.example.com"
+     data-translations="/assets/translations.example.json"
+     data-privacy-url="/confidentialite"></div>
+```
+
+See [localization](localization.md) for other languages, inline JSON, fallback rules and translating the email and link pages separately.
+
 Visit the page over HTTPS. Submit an address you control, check your actual inbox and confirm. On the server, verify the subscriber count and export the list into a private directory outside the web root.
 
 ```sh
