@@ -60,7 +60,7 @@ For a strict content security policy, permit the script source, the API in `conn
 
 [Localize the widget in any language](localization.md) with a same-origin JSON file or an inline JSON script. For example, set `lang="fr-CH"` and `data-translations="/assets/translations.example.json"` after hosting [the complete French catalog](translations.example.json) at that path. English and German are built in.
 
-Use the widget build with localization support. The original v0.1.0 bundle only supports English. Replace the hosted JavaScript file once and refresh any cached copy. The existing API works without changes.
+Use the [v0.2.0 widget archive](https://github.com/rocco/hopon/releases/download/v0.2.0/hopon-widget.tar.gz) or a newer build. The original v0.1.0 bundle only supports English. Replace the hosted JavaScript file once and refresh any cached copy. The existing API works without changes.
 
 The widget uses the nearest HTML `lang` attribute, including the one on the form container itself. Set `<html lang="de-CH">` on a Swiss German-language website or choose a language for just one form. German variants such as `de-CH`, `de-DE` and `de-AT` use the same standard German wording. English is the fallback. Hopon also passes the two-letter language to Turnstile. Without a language, Turnstile uses the browser preference.
 

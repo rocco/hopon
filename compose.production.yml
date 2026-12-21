@@ -1,7 +1,7 @@
 # Use a different --project-name and environment file for each client.
 services:
   api:
-    image: ${HOPON_IMAGE:-ghcr.io/rocco/hopon:0.1.0}
+    image: ${HOPON_IMAGE:-ghcr.io/rocco/hopon:0.2.0}
     init: true
     restart: unless-stopped
     command: ["--env-file", "/etc/hopon/instance.env"]
