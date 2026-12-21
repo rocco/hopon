@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Use English or German signup forms based on HTML language, including `de-CH`. Override labels, validation and status messages per form without rebuilding the widget.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

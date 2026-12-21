@@ -100,6 +100,8 @@ Copy `widget/dist/newsletter-widget.js` to the website. Configure each instance 
 <script defer src="/assets/newsletter-widget.js"></script>
 ```
 
+For German, set `lang="de"` or `lang="de-CH"` on the page or form container and remove the English consent override above. See [widget localization](docs/website.md#localize-the-widget) for per-form labels and messages.
+
 The script includes scoped styling and loads Turnstile once for all containers present at initialization.
 It requires no browser framework, separate CSS file, or Node runtime on the website.
 Place it after the containers or use `defer`. Dynamically inserted containers after initialization are not mounted automatically.

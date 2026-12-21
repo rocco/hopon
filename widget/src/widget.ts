@@ -1,8 +1,10 @@
+import { messagesFor, signupError } from './messages';
 import styles from './widget.css?inline';
 
 interface Turnstile {
   render(container: HTMLElement, options: {
     sitekey: string;
+    language: string;
     action: string;
     callback: (token: string) => void;
     'expired-callback': () => void;
@@ -71,6 +73,7 @@ async function mount(container: HTMLElement): Promise<void> {
   if (container.dataset.hoponMounted) return;
   container.dataset.hoponMounted = 'true';
   container.classList.add('hopon-signup');
+  const { messages, language } = messagesFor(container);
   const status = document.createElement('p');
   status.className = 'hopon-status';
   status.setAttribute('role', 'status');
@@ -88,7 +91,7 @@ async function mount(container: HTMLElement): Promise<void> {
     const form = document.createElement('form');
     const label = document.createElement('label');
     label.htmlFor = id;
-    label.textContent = 'Email address';
+    label.textContent = messages.emailLabel;
     const input = document.createElement('input');
     input.id = id;
     input.name = 'email';
@@ -96,25 +99,27 @@ async function mount(container: HTMLElement): Promise<void> {
     input.autocomplete = 'email';
     input.required = true;
     input.maxLength = 254;
+    input.addEventListener('invalid', () => input.setCustomValidity(messages.invalidEmailText));
+    input.addEventListener('input', () => input.setCustomValidity(''));
     const consent = document.createElement('p');
     consent.className = 'hopon-consent';
-    consent.textContent = container.dataset.consentText ?? 'Sign up to receive our newsletter. You can unsubscribe at any time.';
+    consent.textContent = messages.consentText;
     if (container.dataset.privacyUrl) {
       const privacy = new URL(container.dataset.privacyUrl, location.href);
       if (!['http:', 'https:'].includes(privacy.protocol)) throw new Error('Invalid data-privacy-url.');
       const link = document.createElement('a');
       link.href = privacy.href;
-      link.textContent = 'Privacy policy';
+      link.textContent = messages.privacyLabel;
       consent.append(' ', link);
     }
     const challenge = document.createElement('div');
     const button = document.createElement('button');
     button.type = 'submit';
-    button.textContent = 'Subscribe';
+    button.textContent = messages.submitLabel;
     button.disabled = true;
     form.append(label, input, consent, challenge, button, status);
     container.append(form);
-    status.textContent = 'Loading verification…';
+    status.textContent = messages.loadingText;
     const turnstile = await loadTurnstile();
     let token: string | undefined;
     let busy = false;
@@ -127,15 +132,16 @@ async function mount(container: HTMLElement): Promise<void> {
     };
     const widgetId = turnstile.render(challenge, {
       sitekey,
+      language,
       action: 'newsletter_signup',
       callback(value) {
         token = value;
         button.disabled = busy;
         if (!busy && !hasResult) status.textContent = '';
       },
-      'expired-callback': () => reset('Verification expired. Please complete it again.'),
-      'error-callback': () => reset('Verification failed. Please try again or reload the page.'),
-      'timeout-callback': () => reset('Verification timed out. Please try again.'),
+      'expired-callback': () => reset(messages.expiredText),
+      'error-callback': () => reset(messages.verificationErrorText),
+      'timeout-callback': () => reset(messages.verificationTimeoutText),
     });
 
     form.addEventListener('submit', async (event) => {
@@ -146,7 +152,7 @@ async function mount(container: HTMLElement): Promise<void> {
       button.disabled = true;
       input.disabled = true;
       form.setAttribute('aria-busy', 'true');
-      status.textContent = 'Submitting…';
+      status.textContent = messages.submittingText;
       const abort = new AbortController();
       const timeout = setTimeout(() => abort.abort(), 15_000);
       try {
@@ -157,18 +163,15 @@ async function mount(container: HTMLElement): Promise<void> {
           body: JSON.stringify({ email: input.value.trim(), turnstileToken: token }),
           signal: abort.signal,
         });
-        const result: unknown = await response.json();
+        const result = await response.json();
         if (!response.ok) {
-          const message = typeof result === 'object' && result !== null && 'error' in result
-            && typeof result.error === 'object' && result.error !== null && 'message' in result.error
-            && typeof result.error.message === 'string' ? result.error.message : 'Signup failed. Please try again.';
-          throw new Error(message);
+          status.textContent = signupError(messages, response.status, result?.error?.code);
+          return;
         }
-        status.textContent = 'If confirmation is needed, you’ll receive an email shortly.';
+        status.textContent = messages.successText;
         input.value = '';
-      } catch (error) {
-        status.textContent = error instanceof Error && error.name !== 'AbortError'
-          ? error.message : 'The request timed out. Please try again.';
+      } catch {
+        status.textContent = abort.signal.aborted ? messages.timeoutText : messages.errorText;
       } finally {
         clearTimeout(timeout);
         busy = false;
@@ -181,7 +184,7 @@ async function mount(container: HTMLElement): Promise<void> {
     });
   } catch (error) {
     console.error('Hopon widget:', error);
-    status.textContent = 'The signup form is unavailable. Please try again later.';
+    status.textContent = messages.unavailableText;
     container.append(status);
   }
 }
