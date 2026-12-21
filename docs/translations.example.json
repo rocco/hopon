@@ -1,0 +1,22 @@
+{
+  "fr": {
+    "emailLabel": "Adresse e-mail",
+    "consentText": "Inscrivez-vous à notre newsletter. Vous pouvez vous désinscrire à tout moment.",
+    "privacyLabel": "Politique de confidentialité",
+    "submitLabel": "S’inscrire",
+    "loadingText": "Chargement de la vérification…",
+    "expiredText": "La vérification a expiré. Veuillez la refaire.",
+    "verificationErrorText": "La vérification a échoué. Réessayez ou rechargez la page.",
+    "verificationTimeoutText": "Le délai de vérification est dépassé. Veuillez réessayer.",
+    "submittingText": "Envoi en cours…",
+    "successText": "Si une confirmation est nécessaire, vous recevrez bientôt un e-mail.",
+    "invalidEmailText": "Veuillez saisir une adresse e-mail valide.",
+    "rateLimitText": "Veuillez patienter avant de réessayer.",
+    "errorText": "L’inscription a échoué. Veuillez réessayer.",
+    "timeoutText": "Le délai de la demande est dépassé. Veuillez réessayer.",
+    "unavailableText": "Le formulaire est indisponible. Veuillez réessayer plus tard."
+  },
+  "fr-CH": {
+    "privacyLabel": "Déclaration de protection des données"
+  }
+}

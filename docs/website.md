@@ -56,6 +56,35 @@ The API URL is an origin without a path. The privacy link and consent wording ar
 
 For a strict content security policy, permit the script source, the API in `connect-src`, and `https://challenges.cloudflare.com` in `script-src` and `frame-src`. The embed script's nonce is propagated to the inserted style and Turnstile script. Allow that nonce in the corresponding directives.
 
+## Localize the widget
+
+[Localize the widget in any language](localization.md) with a same-origin JSON file or an inline JSON script. For example, set `lang="fr-CH"` and `data-translations="/assets/translations.example.json"` after hosting [the complete French catalog](translations.example.json) at that path. English and German are built in.
+
+Use the widget build with localization support. The original v0.1.0 bundle only supports English. Replace the hosted JavaScript file once and refresh any cached copy. The existing API works without changes.
+
+The widget uses the nearest HTML `lang` attribute, including the one on the form container itself. Set `<html lang="de-CH">` on a Swiss German-language website or choose a language for just one form. German variants such as `de-CH`, `de-DE` and `de-AT` use the same standard German wording. English is the fallback. Hopon also passes the two-letter language to Turnstile. Without a language, Turnstile uses the browser preference.
+
+```html
+<div data-newsletter-signup
+     lang="de-CH"
+     data-api-url="https://newsletter.example.com"
+     data-privacy-url="/datenschutz"
+     data-submit-label="Jetzt anmelden">
+</div>
+<script defer src="/assets/newsletter-widget.js"></script>
+```
+
+Remove any English `data-consent-text` from older embeds to use the German default. Optional attributes override the selected language on that form only. Values are plain text. Configure them before the script initializes.
+
+| Wording | Attributes |
+| --- | --- |
+| Form | `data-email-label`, `data-submit-label`, `data-consent-text`, `data-privacy-label` |
+| Challenge | `data-loading-text`, `data-expired-text`, `data-verification-error-text`, `data-verification-timeout-text` |
+| Submission | `data-submitting-text`, `data-success-text`, `data-invalid-email-text`, `data-rate-limit-text` |
+| Other errors | `data-error-text`, `data-timeout-text`, `data-unavailable-text` |
+
+Keep success wording conditional because the API deliberately hides whether an address is already subscribed. For a fully translated signup flow, configure the email subject and [email and browser page templates](deployment.md#configuration-and-templates) separately. Set the language in the shared page layout too. The widget does not send a language preference to the API.
+
 ## Verify the complete flow
 
 1. Check that the config request returns 200 with the public key. A CORS error usually means a missing exact origin. A rejected challenge can indicate a key pair or hostname mismatch.

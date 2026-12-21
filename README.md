@@ -30,6 +30,8 @@ Continue with [export and unsubscribe](docs/getting-started.md#2-follow-one-subs
 
 ## Setup guides
 
+- [Localize the signup form in any language](docs/localization.md) with a [sample JSON catalog](docs/translations.example.json)
+
 - [Get a Turnstile site key](docs/website.md#get-a-turnstile-site-key), [website integration](docs/website.md) and [API reference](docs/api.md)
 - [Production deployment](docs/deployment.md) and [Amazon SES setup](docs/amazon-ses.md)
 - [Subscriber data and exports](docs/subscribers.md) and [operations](docs/operations.md)
@@ -99,6 +101,8 @@ Copy `widget/dist/newsletter-widget.js` to the website. Configure each instance 
 ></div>
 <script defer src="/assets/newsletter-widget.js"></script>
 ```
+
+Set the page or form language with `lang`. English and German are bundled. For any other language, supply a [JSON translation catalog](docs/localization.md) with `data-translations`. Remove the English consent override above to use the selected translation.
 
 The script includes scoped styling and loads Turnstile once for all containers present at initialization.
 It requires no browser framework, separate CSS file, or Node runtime on the website.
