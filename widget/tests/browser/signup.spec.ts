@@ -92,7 +92,8 @@ test('rate limiting uses local wording and the widget can retry', async ({ page 
     const headers = { 'Access-Control-Allow-Origin': widgetOrigin, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'content-type' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     count += 1;
-    return route.fulfill({ status: count === 1 ? 429 : 202, headers, contentType: 'application/json', body: count === 1 ? JSON.stringify({ error: { code: 'rate_limited', message: 'server wording' } }) : '{}' });
+    if (count === 1) return route.fulfill({ status: 429, headers, contentType: 'text/html', body: '<p>Too many requests</p>' });
+    return route.fulfill({ status: 202, headers, json: {} });
   });
   await page.goto('/');
   await page.getByLabel('Email address').fill('retry@example.com');

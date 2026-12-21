@@ -163,9 +163,15 @@ async function mount(container: HTMLElement): Promise<void> {
           body: JSON.stringify({ email: input.value.trim(), turnstileToken: token }),
           signal: abort.signal,
         });
-        const result = await response.json();
         if (!response.ok) {
+          // A reverse proxy may return HTML or no body for a rate limit.
+          const result = response.status === 429 ? null : await response.json();
           status.textContent = signupError(messages, response.status, result?.error?.code);
+          return;
+        }
+        // A proxy's HTML fallback page must not look like a successful signup.
+        if (response.status !== 202) {
+          status.textContent = messages.errorText;
           return;
         }
         status.textContent = messages.successText;
