@@ -73,12 +73,13 @@ async function mount(container: HTMLElement): Promise<void> {
   if (container.dataset.hoponMounted) return;
   container.dataset.hoponMounted = 'true';
   container.classList.add('hopon-signup');
-  const { messages, language } = messagesFor(container);
+  const { messages, language, localize } = messagesFor(container);
   const status = document.createElement('p');
   status.className = 'hopon-status';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   try {
+    await localize();
     const apiUrl = new URL(container.dataset.apiUrl ?? '');
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(apiUrl.hostname);
     if (apiUrl.username || apiUrl.password || apiUrl.search || apiUrl.hash || apiUrl.pathname !== '/' ||

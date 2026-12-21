@@ -4,7 +4,7 @@
 
 ### Added
 
-- Use English or German signup forms based on HTML language, including `de-CH`. Override labels, validation and status messages per form without rebuilding the widget.
+- Localize signup forms in any language with external or inline JSON catalogs. English and German are bundled. Regional variants and per-form overrides work without rebuilding the widget.
 
 ## [0.1.0] - 2026-12-20
 

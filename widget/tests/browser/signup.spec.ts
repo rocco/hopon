@@ -142,3 +142,70 @@ test('localizes each form and uses plain-text overrides and API error codes', as
   await expect(german.getByRole('status')).toHaveText('Danke <b>!');
   await expect(german.locator('b')).toHaveCount(0);
 });
+
+test('shares a translation file and applies regional and per-form overrides independently', async ({ page }) => {
+  let loads = 0;
+  await page.route('**/translations.json', route => {
+    loads++;
+    return route.fulfill({ path: '../docs/translations.example.json', contentType: 'application/json' });
+  });
+  await page.route('**/demo.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html lang="fr"><body>
+      <div id="fr" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test"
+        data-translations="/translations.json" data-privacy-url="/privacy"></div>
+      <div id="ch" lang="FR-ch" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test"
+        data-translations="/translations.json" data-privacy-url="/privacy" data-submit-label="Je m’inscris"></div>
+      <script defer src="/newsletter-widget.js"></script></body></html>`,
+  }));
+  await page.route('**/v1/subscriptions', route => route.fulfill({ status: 429, body: '' }));
+  await page.goto('/demo.html');
+  const swiss = page.locator('#ch');
+  await expect(page.locator('#fr').getByRole('button')).toHaveText('S’inscrire');
+  await expect(page.locator('#fr').getByRole('link')).toHaveText('Politique de confidentialité');
+  await expect(swiss.getByRole('link')).toHaveText('Déclaration de protection des données');
+  await expect(swiss.locator('[data-challenge-language]')).toHaveAttribute('data-challenge-language', 'fr');
+  await swiss.getByLabel('Adresse e-mail').fill('reader@example.com');
+  await swiss.getByRole('button', { name: 'Je m’inscris' }).click();
+  await expect(swiss.getByRole('status')).toHaveText('Veuillez patienter avant de réessayer.');
+  expect(loads).toBe(1);
+});
+
+test('inline catalogs support script tags, RTL, missing translations and invalid entries', async ({ page }) => {
+  await page.route('**/demo.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html><body>
+      <script type="application/json" id="copy">{
+        "zh": {"emailLabel": "电子邮箱"},
+        "zh-Hant": {"submitLabel": "訂閱"},
+        "ar": {"submitLabel": "اشتراك", "emailLabel": false},
+        "bad tag": {"submitLabel": "ignored"}
+      }</script>
+      <div id="zh" lang="zh-Hant-TW" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test" data-translations="#copy"></div>
+      <div id="ar" lang="ar" dir="rtl" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test" data-translations="#copy"></div>
+      <div id="es" lang="es" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test" data-translations="#copy"></div>
+      <script defer src="/newsletter-widget.js"></script></body></html>`,
+  }));
+  await page.goto('/demo.html');
+  await expect(page.locator('#zh label')).toHaveText('电子邮箱');
+  await expect(page.locator('#zh button')).toHaveText('訂閱');
+  await expect(page.locator('#ar button')).toHaveText('اشتراك');
+  await expect(page.locator('#ar form')).toHaveCSS('direction', 'rtl');
+  await expect(page.locator('#ar label')).toHaveText('Email address');
+  await expect(page.locator('#es button')).toHaveText('Subscribe');
+});
+
+test('a broken catalog only disables the affected form', async ({ page }) => {
+  await page.route('**/demo.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html><body>
+      <script type="application/json" id="broken">{</script>
+      <div id="bad" data-newsletter-signup data-translations="#broken" data-unavailable-text="Indisponible"></div>
+      <div id="good" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test"></div>
+      <script defer src="/newsletter-widget.js"></script></body></html>`,
+  }));
+  await page.goto('/demo.html');
+  await expect(page.locator('#bad').getByRole('status')).toHaveText('Indisponible');
+  await expect(page.locator('#bad form')).toHaveCount(0);
+  await expect(page.locator('#good button')).toBeEnabled();
+});
