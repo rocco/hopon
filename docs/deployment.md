@@ -25,7 +25,7 @@ Compose project names isolate the named data volumes and networks. Do not reuse 
 HOPON_ENV_FILE is the absolute host path of the instance's environment file. Compose mounts it read-only at /etc/hopon/instance.env.
 It is read by Rust rather than injected wholesale into Docker's environment. Avoid logging or publishing Compose's resolved configuration, which may expose settings.
 
-The example HOPON_IMAGE uses ghcr.io/rocco/hopon:0.1.0; use an existing release tag or immutable image digest.
+The example HOPON_IMAGE uses ghcr.io/rocco/hopon:0.2.0; use an existing release tag or immutable image digest.
 After the first GHCR publication, the maintainer must make the package public for anonymous pulls, or operators must log in with package-read access.
 For an offline install, load the released hopon-image.tar.gz with docker load and set HOPON_IMAGE=hopon:ci.
 For a local build, run docker build -t hopon:local . and configure that image name.

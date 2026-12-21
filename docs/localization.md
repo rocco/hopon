@@ -1,6 +1,6 @@
 # Localize Hopon
 
-Hopon's signup widget can display any language you supply. English and German are bundled. To add a language, publish a JSON file on your website or embed the same JSON on the page. One compiled widget can serve all your languages. The original v0.1.0 widget only supports English, so replace that JavaScript file with a build containing this feature first. The existing API works unchanged.
+Hopon's signup widget can display any language you supply. English and German are bundled. To add a language, publish a JSON file on your website or embed the same JSON on the page. One compiled widget can serve all your languages. The original v0.1.0 widget only supports English, so replace that JavaScript file with the one from the [v0.2.0 widget archive](https://github.com/rocco/hopon/releases/download/v0.2.0/hopon-widget.tar.gz) or a newer build. The existing API works unchanged.
 
 ## Start with a translation file
 
