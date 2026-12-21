@@ -4,10 +4,16 @@ FROM rust:1.100.0-slim-bookworm AS build
 WORKDIR /source
 # The official slim Rust image already supplies GCC, binutils, libc headers, and CA roots.
 RUN rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt
-COPY Cargo.toml Cargo.lock rust-toolchain.toml build.rs ./
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+# Compile dependencies in a reusable layer. Remove the placeholder crate's
+# artifacts before copying real sources so Cargo never reuses a stub.
+RUN mkdir src && touch src/lib.rs \
+    && cargo build --release --locked --lib \
+    && cargo clean --release --package hopon && rm src/lib.rs
+COPY build.rs ./
 COPY migrations ./migrations
 COPY src ./src
-RUN --mount=type=cache,target=/usr/local/cargo/registry cargo build --release --locked
+RUN cargo build --release --locked
 
 FROM debian:bookworm-slim AS runtime
 RUN mkdir -p /app /data && chown 10001:10001 /data

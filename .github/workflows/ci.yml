@@ -32,12 +32,26 @@ jobs:
       - run: bash scripts/check-public-files.sh
       - name: Install the pinned Rust toolchain
         run: rustup show
+      - name: Restore Cargo dependencies and compiled test dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: hopon-checks
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: python3 -m unittest discover -s tests/operations
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the production API image
-        run: docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag hopon:ci .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: hopon:ci
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=hopon-api
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'type=gha,scope=hopon-api,mode=max,ignore-error=true' || '' }}
       - name: Validate the image's configuration and bundled templates
         run: docker run --rm --mount "type=bind,source=$PWD/.env.example,target=/app/.env,readonly" hopon:ci check-config
       - name: Check the image defaults to a non-root user

@@ -11,7 +11,17 @@ The final `CI gate` runs with `always()` and requires all jobs to succeed, inclu
 
 `security.yml` checks Cargo and npm advisories weekly and manually. These recurring checks can catch advisories published without a source change.
 Dependabot opens weekly update PRs for Rust, npm, Actions, and the development mail container.
-Actions are pinned to full commit hashes. Cache setup is deliberately omitted initially; add scoped caching after measuring build times.
+Actions are pinned to full commit hashes.
+
+## Rust build caches
+
+Only pushes to `main` populate shared caches. PRs, merge groups and release runs can restore available entries. A cold build or an evicted cache still runs every check.
+
+- The Rust job restores Cargo downloads and compiled dependencies with `Swatinem/rust-cache`. The cache key accounts for the Rust toolchain and dependency inputs. Workspace code is rebuilt.
+- Buildx imports the `hopon-api` GitHub Actions cache. The Dockerfile compiles release dependencies before copying the application, migrations and build script. Changing those files rebuilds the app while retaining the dependency layer. Manifest, lockfile, base image and toolchain changes invalidate that layer.
+- The runtime image is loaded locally as `hopon:ci` for validation, packaging and browser tests. The release job still publishes the exact tested image. Build caches are disposable and must never contain secrets or subscriber data.
+
+After the first successful push to `main`, look for a restore hit in the Rust cache step and `CACHED` on the Docker dependency step on a subsequent build. Compare step durations in Actions. To force a cold build, remove the relevant entries under Actions → Caches.
 
 ## Activate repository protection
 
