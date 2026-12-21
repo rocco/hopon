@@ -19,7 +19,7 @@ Hopon's signup widget can display any language you supply. English and German ar
 <script defer src="/assets/newsletter-widget.js"></script>
 ```
 
-Serve the JSON directly from the website's own origin, without redirects or authentication. If you use a content security policy, include `'self'` in `connect-src` alongside the API origin. Forms with the same `data-translations` value share one request. Use a versioned URL or refresh your cache when publishing edits.
+Serve both the HTML page and JSON file as UTF-8. Declare `<meta charset="utf-8">` early in the page head. Serve the JSON directly from the website's own origin, without redirects or authentication. If you use a content security policy, include `'self'` in `connect-src` alongside the API origin. Forms with the same `data-translations` value share one request. Use a versioned URL or refresh your cache when publishing edits.
 
 ## Embed translations directly in HTML
 

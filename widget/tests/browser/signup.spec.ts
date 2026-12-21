@@ -114,7 +114,7 @@ test('missing runtime configuration shows an accessible error', async ({ page })
 
 test('localizes each form and uses plain-text overrides and API error codes', async ({ page }) => {
   await page.route('**/demo.html', route => route.fulfill({
-    contentType: 'text/html',
+    contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html lang="de-CH"><body>
       <div id="de" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test"
         data-privacy-url="/privacy" data-submit-label="Jetzt anmelden" data-success-text="Danke &lt;b&gt;!"></div>
@@ -150,7 +150,7 @@ test('shares a translation file and applies regional and per-form overrides inde
     return route.fulfill({ path: '../docs/translations.example.json', contentType: 'application/json' });
   });
   await page.route('**/demo.html', route => route.fulfill({
-    contentType: 'text/html',
+    contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html lang="fr"><body>
       <div id="fr" data-newsletter-signup data-api-url="${widgetOrigin}" data-turnstile-site-key="test"
         data-translations="/translations.json" data-privacy-url="/privacy"></div>
@@ -173,7 +173,7 @@ test('shares a translation file and applies regional and per-form overrides inde
 
 test('inline catalogs support script tags, RTL, missing translations and invalid entries', async ({ page }) => {
   await page.route('**/demo.html', route => route.fulfill({
-    contentType: 'text/html',
+    contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html><body>
       <script type="application/json" id="copy">{
         "zh": {"emailLabel": "电子邮箱"},
@@ -197,7 +197,7 @@ test('inline catalogs support script tags, RTL, missing translations and invalid
 
 test('a broken catalog only disables the affected form', async ({ page }) => {
   await page.route('**/demo.html', route => route.fulfill({
-    contentType: 'text/html',
+    contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html><body>
       <script type="application/json" id="broken">{</script>
       <div id="bad" data-newsletter-signup data-translations="#broken" data-unavailable-text="Indisponible"></div>
